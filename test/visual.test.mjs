@@ -84,3 +84,75 @@ test('replay stays sandboxed and does not run recorded scripts', async t => {
   await page.goto('data:text/html,second')
   await session.close()
 })
+
+test('clips old and new locations, skips idle screenshots and recovers after capture failure', async t => {
+  const { page, session } = await fixture(t, `<!doctype html>
+    <div style="position:absolute;left:8px;top:31px;width:27px;height:20px;background:green"></div>`)
+  const mirror = browser.contexts().find(c => c !== page.context()).pages()[0]
+  const screenshot = mirror.screenshot.bind(mirror)
+  const clips = []
+  mirror.screenshot = async opts => { clips.push(opts.clip); return screenshot(opts) }
+  const composed = PNG.sync.read((await session.observe()).png)
+  assert.equal((await session.observe()).captured, null)
+  assert.equal(clips.length, 1)
+  await page.locator('div').evaluate(el => { el.style.left = '287px' })
+  const { rect, captured, png } = await session.observe()
+  assert.deepEqual(captured, clips[1])
+  assert.ok(captured.width < composed.width && captured.height < composed.height)
+  assert.ok(rect.x === 0 && rect.x + rect.width >= 314)
+  PNG.bitblt(PNG.sync.read(png), composed, 0, 0, rect.width, rect.height, rect.x, rect.y)
+  assert.ok(composed.data.equals(PNG.sync.read(await screenshot()).data))
+  mirror.screenshot = async () => { throw Error('Capture interrupted') }
+  await page.locator('div').evaluate(el => { el.style.background = 'pink' })
+  await assert.rejects(session.observe(), /Capture interrupted/)
+  mirror.screenshot = screenshot
+  const recovery = await session.observe()
+  assert.equal(recovery.kind, 'full')
+  assert.ok(PNG.sync.read(recovery.png).data.equals(PNG.sync.read(await screenshot()).data))
+})
+
+test('includes siblings shifted by reflow and refreshes on global CSS changes', async t => {
+  const { page, session } = await fixture(t, `<!doctype html>
+    <style>div{background:green;width:50px;height:15px}</style>
+    <div></div><div style="margin-left:260px"></div>`)
+  const composed = PNG.sync.read((await session.observe()).png)
+  await page.locator('div').first().evaluate(el => { el.style.height = '58px' })
+  const { rect, png, kind } = await session.observe()
+  assert.equal(kind, 'patch')
+  PNG.bitblt(PNG.sync.read(png), composed, 0, 0, rect.width, rect.height, rect.x, rect.y)
+  assert.ok(composed.data.equals(PNG.sync.read(await page.screenshot()).data))
+  await page.evaluate(() => { document.querySelector('style').textContent = 'body{background:navy}' })
+  const full = await session.observe()
+  assert.equal(full.kind, 'full')
+  assert.ok(PNG.sync.read(full.png).data.equals(PNG.sync.read(await page.screenshot()).data))
+})
+
+test('falls back for distant CSS effects and scrolling', async t => {
+  const { page, session } = await fixture(t, `<!doctype html><style>
+    body{height:960px}p{margin-top:190px}button.on + p{color:red}
+    </style><button>Click</button><p>Changes here</p>`)
+  await session.observe()
+  await page.locator('button').evaluate(el => { el.className = 'on' })
+  assert.equal((await session.observe()).kind, 'full')
+  await page.evaluate(() => new Promise(resolve => {
+    window.addEventListener('scroll', () => resolve(), { once: true })
+    window.scrollBy(0, 150)
+  }))
+  const scrolled = await session.observe()
+  assert.equal(scrolled.kind, 'full')
+  assert.ok(PNG.sync.read(scrolled.png).data.equals(PNG.sync.read(await page.screenshot()).data))
+})
+
+test('temporary document annotations do not invalidate the entire viewport', async t => {
+  const { page, session } = await fixture(t, '<main><span>ready</span></main>')
+  await session.observe()
+  await page.evaluate(async () => {
+    document.body.setAttribute('aria-description', 'temporary')
+    await new Promise(resolve => setTimeout(resolve, 0))
+    document.body.removeAttribute('aria-description')
+    document.querySelector('span').style.color = 'red'
+  })
+  const next = await session.observe()
+  assert.equal(next.kind, 'patch')
+  assert.ok(next.captured.width < 160)
+})

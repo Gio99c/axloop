@@ -7,12 +7,14 @@ The visual protocol compares three ways of showing the same MiniWoB++ tasks to a
 | Mode | What supplies the pixels | What the model receives |
 |---|---|---|
 | replay | Sandboxed rrweb reconstruction in an offline context | Initial viewport, then patches |
-| crop | Live BrowserGym screenshot | Same patch algorithm as replay |
+| crop | Live BrowserGym screenshot | Patches from a full pixel comparison |
 | screenshot | Live BrowserGym screenshot | Full viewport on every decision |
 
-The crop control isolates the value of sending patches without maintaining a second document. Replay and crop send the bounding rectangle of all RGB differences with 16 pixels of context. Unchanged images get a text signal. Every fifth update and any rectangle covering 70% or more of the screen sends the full image. Patches carry absolute offsets. The model returns full viewport coordinates.
+The [original pilot](results/visual/README.md) at commit `8d869b7` used full-frame comparison for both replay and crop. New replay trials use [event-driven capture](regions.md). The crop control continues to compare full screenshots. The comparison now includes the cost and behavior of each update algorithm.
 
-For all three modes, the pinned HTML files are served over loopback for same-origin stylesheet access. The replay browser can retrieve local fixture images and fonts from disk. BrowserGym generates its standard live screenshots for every mode. In replay mode those images supply dimensions and the pixel agreement measurement only. The API receives reconstructed pixels. The run includes the time to render the mirror, compare pixels, and compute diagnostics.
+Replay limits readback to predicted regions and compares just the captured pixels. An idle observation can skip capture. A broad or uncertain update sends a full image. Both patch modes send absolute offsets and refresh every fifth update. The model returns full viewport coordinates.
+
+For all three modes, the pinned HTML files are served over loopback for same-origin stylesheet access. The replay browser can retrieve local fixture images and fonts from disk. BrowserGym generates live screenshots for every mode. Replay uses only their dimensions, with a persistent mirror capture session at BrowserGym's scale. Model input always comes from reconstructed pixels. New reports show captured area and skipped captures. Full-frame fidelity checks run separately to keep their cost out of agent timing.
 
 Pixel agreement counts the fraction of identical RGB pixels in a viewport. Large unchanged backgrounds can hide small but important differences. New PNG bytes count each newly added image once. Requests also resend prior conversation history. Event bytes are the size of the recorder events encoded with Python JSON before compression. They travel between the source and mirror, separate from the model's input.
 

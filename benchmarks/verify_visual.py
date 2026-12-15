@@ -2,7 +2,7 @@
 import base64
 import io
 from PIL import Image, ImageChops
-from visual import image_input
+from visual import image_input, scaled_box
 
 original = Image.new("RGB", (480, 300), "white")
 next_frame = original.copy()
@@ -24,3 +24,6 @@ for turn, previous, current, expected in [
     if expected == "patch":
         assert meta["box"] == (244, 131, 327, 187)
 print("Recomposed images match for full, patch, unchanged and refresh.")
+
+assert scaled_box(dict(x=5, y=11, width=24, height=13), 1.5, (498, 321)) == (6, 15, 45, 36)
+assert scaled_box(dict(x=327, y=211, width=5, height=3), 1.5, (498, 321)) == (489, 315, 498, 321)

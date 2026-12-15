@@ -20,7 +20,7 @@ def export(source, target):
             for step in row["steps"]:
                 fields = ("model", "usage", "cost", "observe_s", "env_s", "model_s", "reward",
                           "kind", "box", "pixels", "png_bytes", "snapshots", "events", "event_bytes",
-                          "equal_pixels", "mean_channel_error", "visited")
+                          "equal_pixels", "mean_channel_error", "visited", "capture", "viewport_pixels")
                 entry = {k: step[k] for k in fields if k in step}
                 data["steps"].append(entry)
             path = target / f"{row['index']:04}-{mode}.json"

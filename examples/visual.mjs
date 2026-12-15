@@ -64,6 +64,7 @@ try {
   const check = await view.observe({ full: true })
   if (!PNG.sync.read(check.png).data.equals(composed.data)) throw new Error('Patch mismatch')
   console.log('Selected', await page.locator('output').textContent())
+  console.log('Captured', next.captured)
   console.log('Patch', next.rect, '·', next.events, 'events ·', next.snapshots, 'new DOM snapshots')
   console.log('Initial image, patch and recomposed image written to', out)
   await view.close()

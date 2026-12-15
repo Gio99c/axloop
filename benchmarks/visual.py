@@ -6,12 +6,11 @@ import os
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from math import ceil, floor
 from pathlib import Path
 from threading import Thread
 from urllib.parse import unquote, urlsplit
-import numpy as np
 
-from browsergym.core.observation import extract_screenshot
 from PIL import Image, ImageChops
 
 PATCH = """The first image is the full viewport. A patch replaces ONLY its stated rectangle.
@@ -43,6 +42,8 @@ def serve():
 
 class Mirror:
     def __init__(self, source, bundle, root):
+        self.scale = getattr(source, "_bgym_scale_factor", 1.0)
+        self.image = None
         self.context = source.context.browser.new_context(
             viewport=source.viewport_size, service_workers="block", offline=True)
         # No external traffic or cookie sharing. CSS icons in the pinned fixtures
@@ -59,27 +60,62 @@ class Mirror:
                 route.abort()
         self.context.route("**/*", asset)
         self.page = self.context.new_page()
-        self.page._bgym_scale_factor = getattr(source, "_bgym_scale_factor", 1.0)
+        self.cdp = self.context.new_cdp_session(self.page)
+        # BrowserGym sets device metrics on the same CDP session as capture.
+        # Keep this dedicated mirror session at that scale for the entire trace.
+        self.cdp.send("Emulation.setDeviceMetricsOverride", dict(
+            **source.viewport_size, deviceScaleFactor=self.scale, mobile=False))
         self.recorder = source.evaluate_handle(f"(() => {{\n{bundle}\nreturn AXLoopStream.capture() }})()")
         self.render = self.page.evaluate_handle(f"(() => {{\n{bundle}\nreturn {{apply: AXLoopStream.renderer()}} }})()")
 
-    def frame(self, reference):
+    def capture(self, box):
+        x, y, right, bottom = box
+        clip = dict(x=x / self.scale, y=y / self.scale, width=(right-x) / self.scale,
+                    height=(bottom-y) / self.scale, scale=1)
+        result = self.cdp.send("Page.captureScreenshot", dict(format="png", clip=clip))
+        with Image.open(io.BytesIO(base64.b64decode(result["data"]))) as png:
+            if png.size != (right-x, bottom-y):
+                raise ValueError(f"Unexpected replay capture size {png.size} for {box}")
+            return png.convert("RGB")
+
+    def observe(self, content, size, turn):
         batch = self.recorder.evaluate("o => o.drain()")
         events = batch["events"]
-        self.render.evaluate("(o, events) => o.apply(events)", events)
-        image = Image.fromarray(extract_screenshot(self.page))
-        if image.size != reference.size:
-            raise ValueError("Replay dimensions differ from the live viewport")
-        diff = np.abs(np.asarray(image, dtype=np.int16) - np.asarray(reference, dtype=np.int16))
-        return image, dict(equal_pixels=float(np.mean(np.all(diff == 0, axis=2))),
-                           mean_channel_error=float(diff.mean()), snapshots=batch["snapshots"], events=len(events),
-                           event_bytes=len(json.dumps(events, separators=(",", ":")).encode()))
+        refresh = self.image is None or self.image.size != size or turn % 5 == 0
+        plan = self.render.evaluate("(o, args) => o.apply(...args)", [events, refresh])
+        capture = box = None
+        if plan["kind"] == "full":
+            box = capture = (0, 0, *size)
+            self.image = self.capture(capture)
+        elif plan["kind"] == "clip":
+            capture = scaled_box(plan["clip"], self.scale, size)
+            tile = self.capture(capture)
+            local = rectangle(self.image.crop(capture), tile, turn)
+            if local:
+                x, y = capture[:2]
+                box = (local[0]+x, local[1]+y, local[2]+x, local[3]+y)
+                self.image.paste(tile, capture)
+        return dict(**append_image(content, self.image, box), capture=capture,
+                    viewport_pixels=size[0]*size[1], snapshots=batch["snapshots"], events=len(events),
+                    event_bytes=len(json.dumps(events, separators=(",", ":")).encode()))
 
     def close(self):
         try:
             self.recorder.evaluate("o => o.stop()")
         finally:
             self.context.close()
+
+
+def scaled_box(clip, scale, size):
+    # Round outwards to integral CSS *and* device pixels for MiniWoB's 1.5x scale.
+    step = 2 if scale == 1.5 else 1
+    x, y = clip["x"], clip["y"]
+    left = floor(x / step) * step
+    top = floor(y / step) * step
+    right = ceil((x + clip["width"]) / step) * step
+    bottom = ceil((y + clip["height"]) / step) * step
+    return (int(left * scale), int(top * scale),
+            min(size[0], int(right * scale)), min(size[1], int(bottom * scale)))
 
 
 def rectangle(previous, current, turn):
@@ -100,8 +136,11 @@ def rectangle(previous, current, turn):
 
 
 def image_input(content, image, previous, turn):
+    return append_image(content, image, rectangle(previous, image, turn))
+
+
+def append_image(content, image, box):
     w, h = image.size
-    box = rectangle(previous, image, turn)
     if box is None:
         content[0]["text"] += "\nNo pixel changes."
         return dict(kind="unchanged", pixels=0, png_bytes=0)

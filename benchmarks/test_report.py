@@ -71,6 +71,17 @@ class ReportTests(unittest.TestCase):
         with contextlib.redirect_stdout(text):
             report(self.folder)
         self.assertIn("Exact frames 2/2", text.getvalue())
+        for i in range(2):
+            path = self.folder / f"{i:04}-replay.json"
+            row = json.loads(path.read_text())
+            step = row["steps"][0]
+            del step["equal_pixels"]
+            step.update(capture=[10, 10, 30, 30] if i else None, viewport_pixels=1000)
+            path.write_text(json.dumps(row))
+        text = io.StringIO()
+        with contextlib.redirect_stdout(text):
+            report(self.folder)
+        self.assertIn("400/2,000 pixels (20.0%). Skipped 1/2", text.getvalue())
         (self.folder / "0000-crop.json").unlink()
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             load(self.folder)

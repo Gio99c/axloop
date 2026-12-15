@@ -40,27 +40,37 @@ try {
   // Supply initial.png to your model. Use the original viewport for actions.
   await page.mouse.click(487, 236) // demo coordinate
   const next = await view.observe()
-  console.log(next.kind, next.rect, next.png?.length)
+  console.log(next.kind, next.captured, next.rect, next.png?.length)
 } finally {
   await view.close()
 }
 ```
 
-- **Full.** Start with a full PNG. Refresh every fifth subsequent observation, when the changed rectangle covers at least 70% of the viewport, or on `observe({ full: true })`.
+- **Full.** Start with a full PNG. Refresh every fifth subsequent observation, when the capture covers at least 70% of the viewport, when the affected area is uncertain, or on `observe({ full: true })`.
 - **Patch.** Replace the region at `rect.x, rect.y` in the previous image. A 16-pixel margin gives the model local context. Apply updates in sequence. For a point relative to the patch, add the offsets once before acting.
 - **Unchanged.** Both `rect` and `png` are null. No image needs to be sent.
 
 The session mirrors one document with a fixed viewport. Close and reattach after navigation or resize. Use a single recorder per page. Interact with the source through Playwright, including keyboard, mouse and drag operations. The model or its host must keep visual history to interpret patches.
 
+### Event-driven capture
+
+AXLoop uses rrweb node IDs to locate the affected controls in the mirror. It includes both the old and new locations. For DOM edits it also checks element geometry for reflow. Temporary attribute writes that cancel out between reads can be skipped. The browser still manages layout and painting internally.
+
+- A local update requests one clipped screenshot with a 32 CSS pixel safety margin. Only that region is compared with the cached viewport. The returned patch trims matching pixels and keeps up to 16 pixels of context.
+- An idle read can skip the screenshot entirely. `captured` tells you what was actually read. It can be larger than the patch in `rect`, or null when capture was skipped.
+- Full refreshes replace the cache directly. Scrolling, stylesheet changes, complex selectors, uncertain geometry and large edits can trigger them. The layout check falls back to full capture above 2,000 descendants.
+
+[Local capture measurements](benchmarks/regions.md) cover observation time and correctness. The earlier paid pilot below used full-frame comparison.
+
 ### Costs and boundaries
 
-The live source supplies DOM events. The mirror runs in a separate offline context with a sandboxed replay iframe. Each observation still renders the full mirror and compares its pixels locally. This prototype reduces the amount of new image data sent to the model when only a small region changes. It adds a second rendering context, replay overhead, and a stream of DOM events. Neither lower latency nor lower model cost follows automatically.
+The live source supplies DOM events. The mirror runs in a separate offline context with a sandboxed replay iframe. Region selection is a heuristic. Large shadows, pseudo-elements, animations and other effects outside the measured boxes can leave stale pixels until a refresh. Use `observe({ full: true })` when needed. This prototype reduces the amount of new image data sent to the model when only a small region changes. It adds a second rendering context, replay overhead, and a stream of DOM events. Neither lower latency nor lower model cost follows automatically.
 
 Use short sessions on trusted, non-sensitive pages. Recorded events can contain private text and form contents. The replayer retains history until closed. Stylesheets need to be readable by the recorder. Missing assets, cross-origin frames, canvas, video, hover, focus and animations can change what the agent sees. The replay does not execute the application's scripts. It cannot infer missing pixels from the live screenshot. A full refresh shows the current mirror and cannot repair missing source events.
 
 ## Browser-agent benchmark
 
-All three interfaces solved **10/10** tasks in a [matched MiniWoB++ pilot](benchmarks/results/visual/README.md). Replay used 31% fewer input tokens and cost 14% less in estimated model fees than full screenshots. Mean task time was 9.30 s with replay, 9.01 s with live crops and 9.19 s with full screenshots. Ten tasks with one seed each cannot establish a speed advantage or a leaderboard score.
+Before event-driven capture, all three interfaces solved **10/10** tasks in a [matched MiniWoB++ pilot](benchmarks/results/visual/README.md). Replay used 31% fewer input tokens and cost 14% less in estimated model fees than full screenshots. Mean task time was 9.30 s with replay, 9.01 s with live crops and 9.19 s with full screenshots. Ten tasks with one seed each cannot establish a speed advantage or a leaderboard score.
 
 ```sh
 npm run bench

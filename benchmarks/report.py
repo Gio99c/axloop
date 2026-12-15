@@ -68,11 +68,19 @@ def report(folder):
             tokens = sum(s["usage"]["input_tokens"] for s in steps) if all(s["usage"] for s in steps) else "—"
             print(f"| {mode} | {counts[0]} | {counts[1]} | {counts[2]} | {size:,} | {tokens} |")
         replay = [s for r in rows['replay'] for s in r['steps']]
-        scores = [s["equal_pixels"] for s in replay]
-        same = sum(v == 1 for v in scores)
-        print(f"\nExact frames {same}/{len(scores)}. Mean pixel agreement {mean(scores):.2%}. "
-              f"Lowest frame agreement {min(scores):.2%}. "
-              f"Recorder event data {sum(s['event_bytes'] for s in replay):,} bytes before compression.\n")
+        if all("capture" in s for s in replay):
+            boxes = [s["capture"] for s in replay if s["capture"]]
+            area = sum((x2-x)*(y2-y) for x, y, x2, y2 in boxes)
+            total = sum(s["viewport_pixels"] for s in replay)
+            print(f"\nMirror captured {area:,}/{total:,} pixels ({area/total:.1%}). "
+                  f"Skipped {len(replay)-len(boxes)}/{len(replay)} captures. "
+                  "Pixel fidelity is tested separately. ", end="")
+        else:
+            scores = [s["equal_pixels"] for s in replay]
+            same = sum(v == 1 for v in scores)
+            print(f"\nExact frames {same}/{len(scores)}. Mean pixel agreement {mean(scores):.2%}. "
+                  f"Lowest frame agreement {min(scores):.2%}. ", end="")
+        print(f"Recorder event data {sum(s['event_bytes'] for s in replay):,} bytes before compression.\n")
     print("| Task | Seed | " + " | ".join(rows) + " |")
     print("|---|---:|" + "---|" * len(rows))
     for group in pairs:

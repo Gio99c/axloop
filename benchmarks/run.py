@@ -151,11 +151,10 @@ def episode(client, bench, spec, mode, bundle, root=None):
             if graph:
                 patch, visited = graph.read()
                 content[0]["text"] += "\n" + patch
+            elif mirror:
+                metrics = mirror.observe(content, (width, height), len(steps))
             else:
                 image = Image.fromarray(obs["screenshot"])
-                if mirror:
-                    # The real screenshot is used for pixel agreement only.
-                    image, metrics = mirror.frame(image)
                 metrics.update(visual.image_input(content, image, previous, len(steps)))
                 if mode != "screenshot":
                     previous = image

@@ -1,3 +1,4 @@
+import { planCapture, type CapturePlan } from './regions.js'
 import { record } from '@rrweb/record'
 import { Replayer } from '@rrweb/replay'
 import { EventType, type eventWithTime } from '@rrweb/types'
@@ -35,14 +36,35 @@ export function renderer() {
     root: document.body, triggerFocus: true,
   })
   player.startLive()
-  return async (batch: eventWithTime[]) => {
+  let watched: Document | undefined
+  let invalid = true
+  const invalidate = (event: Event) => {
+    // Inline style blocks can emit a delayed load after their rules were applied.
+    if (event.type === 'load' && (event.target as Element)?.nodeName === 'STYLE') return
+    invalid = true
+  }
+  return async (batch: eventWithTime[], refresh = false): Promise<CapturePlan> => {
+    const current = player.iframe.contentDocument
+    const finish = refresh || invalid || !current?.body || current !== watched
+      ? () => ({ kind: 'full' } as const)
+      : planCapture(current, batch, id => player.getMirror().getNode(id))
+    if (!batch.length && !invalid && !refresh && current === watched && current?.body) return finish()
     // Events can arrive in a burst long after capture. Apply them in capture order
     // up to the current decision, without playing back the model's thinking time.
     const time = Date.now() - 1
     for (const event of batch) player.addEvent({ ...event, timestamp: time })
     const doc = player.iframe.contentDocument
     if (!doc?.body || player.iframe.style.display === 'none') throw new Error('Incomplete replay')
+    if (doc !== watched) {
+      watched = doc
+      doc.addEventListener('load', invalidate, true)
+      doc.addEventListener('scroll', invalidate, true)
+      doc.fonts.addEventListener('loadingdone', invalidate)
+    }
     await doc.fonts.ready
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+    const result = invalid || current !== doc ? { kind: 'full' } as const : finish()
+    invalid = false
+    return result
   }
 }
