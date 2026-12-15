@@ -54,3 +54,23 @@ class ReportTests(unittest.TestCase):
         with contextlib.redirect_stdout(text):
             report(self.folder)
         self.assertIn("axloop | 1/2 | 2 | 3.00 | 5.00 | — | —", text.getvalue())
+
+    def test_requires_all_three_visual_arms(self):
+        path = self.folder / "protocol.json"
+        config = json.loads(path.read_text())
+        config["modes"] = ["replay", "crop", "screenshot"]
+        path.write_text(json.dumps(config))
+        for i in range(2):
+            row = json.loads((self.folder / f"{i:04}-screenshot.json").read_text())
+            for mode in config["modes"]:
+                row["mode"] = mode
+                row["steps"][0].update(kind="full", png_bytes=123, equal_pixels=1,
+                                       event_bytes=42, usage={"input_tokens": 25})
+                (self.folder / f"{i:04}-{mode}.json").write_text(json.dumps(row))
+        text = io.StringIO()
+        with contextlib.redirect_stdout(text):
+            report(self.folder)
+        self.assertIn("Exact frames 2/2", text.getvalue())
+        (self.folder / "0000-crop.json").unlink()
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            load(self.folder)

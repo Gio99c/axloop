@@ -3,21 +3,72 @@
 [![Check](https://github.com/Gio99c/axloop/actions/workflows/check.yml/badge.svg)](https://github.com/Gio99c/axloop/actions/workflows/check.yml)
 [MIT](LICENSE) · Node.js 22+ · Playwright · Chromium
 
-A live, queryable graph of a web page for browser agents. Write a program that watches the page, picks a target, and acts. The program can keep intermediate observations out of the model's context.
+AXLoop lets a vision agent work against a reconstructed browser viewport. The agent sees pixels and acts at coordinates on the original Playwright page. [rrweb](https://rrweb.com/docs/recipes/live-mode) captures an initial document and streams mutations, form and scroll events to an offline replay context. AXLoop renders that context and sends a positioned PNG when the view changes.
+
+[**See the visual benchmark**](benchmarks/results/visual/README.md) · [Run the comparison](benchmarks/README.md) · [Earlier graph-only pilot](benchmarks/results/README.md)
+
+## See what the agent gets
+
+```sh
+git clone https://github.com/Gio99c/axloop.git
+cd axloop
+npm ci
+npx playwright install chromium --only-shell
+npm run demo:visual
+```
+
+With Google Chrome installed, skip the browser download and run `AXLOOP_CHANNEL=chrome npm run demo:visual`. No API key required.
+
+The [scripted demo](examples/visual.mjs) starts with this 720 × 438 image from the reconstructed page.
+
+![Reconstructed appointment calendar before selection](benchmarks/results/visual/initial.png)
+
+A click at (487, 236) updates the selected day and the sidebar. The next observation is this 491 × 195 crop, positioned at (34, 199). Both changes fit in a single rectangle.
+
+![Only the new pixels in the bounding rectangle](benchmarks/results/visual/patch.png)
+
+The demo saves the [composed result](benchmarks/results/visual/composed.png) under `.benchmarks/visual-demo` and verifies it against a fresh rendering of the mirror.
+
+## Use it with Playwright
+
+```js
+import { attachVisual } from '@gio99c/axloop/visual'
+
+const view = await attachVisual(page) // a loaded Playwright page
+try {
+  const initial = await view.observe()
+  // Supply initial.png to your model. Use the original viewport for actions.
+  await page.mouse.click(487, 236) // demo coordinate
+  const next = await view.observe()
+  console.log(next.kind, next.rect, next.png?.length)
+} finally {
+  await view.close()
+}
+```
+
+- **Full.** Start with a full PNG. Refresh every fifth subsequent observation, when the changed rectangle covers at least 70% of the viewport, or on `observe({ full: true })`.
+- **Patch.** Replace the region at `rect.x, rect.y` in the previous image. A 16-pixel margin gives the model local context. Apply updates in sequence. For a point relative to the patch, add the offsets once before acting.
+- **Unchanged.** Both `rect` and `png` are null. No image needs to be sent.
+
+The session mirrors one document with a fixed viewport. Close and reattach after navigation or resize. Use a single recorder per page. Interact with the source through Playwright, including keyboard, mouse and drag operations. The model or its host must keep visual history to interpret patches.
+
+### Costs and boundaries
+
+The live source supplies DOM events. The mirror runs in a separate offline context with a sandboxed replay iframe. Each observation still renders the full mirror and compares its pixels locally. This prototype reduces the amount of new image data sent to the model when only a small region changes. It adds a second rendering context, replay overhead, and a stream of DOM events. Neither lower latency nor lower model cost follows automatically.
+
+Use short sessions on trusted, non-sensitive pages. Recorded events can contain private text and form contents. The replayer retains history until closed. Stylesheets need to be readable by the recorder. Missing assets, cross-origin frames, canvas, video, hover, focus and animations can change what the agent sees. The replay does not execute the application's scripts. It cannot infer missing pixels from the live screenshot. A full refresh shows the current mirror and cannot repair missing source events.
 
 ## Browser-agent benchmark
 
-[**MiniWoB++ results**](benchmarks/results/README.md) · [Run the comparison](benchmarks/README.md)
-
-On a local 10-task BrowserGym pilot, AXLoop solved **4/10** and the same model with screenshots solved **9/10**. AXLoop cost less per success. It missed interactive controls and was slightly slower on the four tasks both agents solved. These are exploratory results.
+All three interfaces solved **10/10** tasks in a [matched MiniWoB++ pilot](benchmarks/results/visual/README.md). Replay used 31% fewer input tokens and cost 14% less in estimated model fees than full screenshots. Mean task time was 9.30 s with replay, 9.01 s with live crops and 9.19 s with full screenshots. Ten tasks with one seed each cannot establish a speed advantage or a leaderboard score.
 
 ```sh
 npm run bench
 ```
 
-This prints the checked-in pilot results offline. A new paired run requires an explicit suite and an API key.
+Print the saved three-way comparison for free. [Run new tasks](benchmarks/README.md) with the same model and coordinate actions across replay patches, live screenshot patches and full screenshots.
 
-## Example
+## Optional semantic graph
 
 Imagine a store with 300 products. Every row has the same **Choose** button. You want the first product you observe under €50. A script can wait for the price change and select the button belonging to that row.
 
@@ -42,25 +93,9 @@ try {
 
 The example assumes the markup and euro price format in the [runnable demo](examples/demo.mjs). The script supplies the meaning of a price. AXLoop supplies element identity, accessible names, relationships and change detection.
 
-## Try it locally
+Run the graph demo with `npm run demo`.
 
-```sh
-git clone https://github.com/Gio99c/axloop.git
-cd axloop
-npm ci
-npx playwright install chromium --only-shell
-npm run demo
-```
-
-With Google Chrome already installed, you can skip the browser download and use `AXLOOP_CHANNEL=chrome npm run demo`. The demo runs on an in-memory page with no model, API keys or external site.
-
-```text
-Watching 2 products
-Under €50: Ink €48 Choose
-Graph update: [ [ 11, 'status', 'Selected Ink' ] ]
-```
-
-## How it works
+### How the graph works
 
 1. **Attach once.** A browser-side observer indexes rendered semantic elements in the main document. It uses [dom-accessibility-api](https://github.com/eps1lon/dom-accessibility-api) for roles and accessible names. IDs live in a WeakMap, leaving page markup untouched.
 2. **Track edits.** A MutationObserver and form listeners collect affected elements, subtrees, ancestors and label/control references. The next sync recomputes those candidates and sends added, changed and removed nodes to Node.js. Repeated changes before a sync coalesce.

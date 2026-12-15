@@ -1,0 +1,93 @@
+{
+  "index": 65,
+  "task": "miniwob.click-checkboxes",
+  "seed": 0,
+  "mode": "replay",
+  "browser": "125.0.6422.26",
+  "status": "terminal",
+  "success": true,
+  "reward": 1.0,
+  "seconds": 7.978161279053893,
+  "reset_s": 0.5628310200409032,
+  "goal": "70da6179880a3a4ff10e1953776c97283ffacb38dac690f005f35c6e476cff1f",
+  "steps": [
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 408,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 419
+      },
+      "cost": 0.003704,
+      "observe_s": 0.09152136300690472,
+      "env_s": 0.7712002189946361,
+      "model_s": 3.3789485670276918,
+      "reward": 0.0,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        498,
+        321
+      ],
+      "pixels": 159858,
+      "png_bytes": 4870,
+      "snapshots": 1,
+      "events": 2,
+      "event_bytes": 41467,
+      "equal_pixels": 1.0,
+      "mean_channel_error": 0.0,
+      "visited": null
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 453,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 464
+      },
+      "cost": 0.004064,
+      "observe_s": 0.06822573899989948,
+      "env_s": 0.7420348009909503,
+      "model_s": 2.198608373000752,
+      "reward": 1.0,
+      "kind": "patch",
+      "box": [
+        0,
+        90,
+        60,
+        151
+      ],
+      "pixels": 3660,
+      "png_bytes": 1461,
+      "snapshots": 0,
+      "events": 8,
+      "event_bytes": 7654,
+      "equal_pixels": 0.9949330030401982,
+      "mean_channel_error": 0.5819227064019317,
+      "visited": null
+    }
+  ]
+}

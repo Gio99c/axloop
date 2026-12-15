@@ -1,11 +1,14 @@
 {
   "name": "@gio99c/axloop",
   "version": "0.1.0",
-  "description": "A live Chromium accessibility graph for browser agents and Playwright scripts.",
+  "description": "Reconstruct browser views from DOM events and benchmark vision agents against screenshots.",
   "type": "module",
   "license": "MIT",
   "repository": "github:Gio99c/axloop",
-  "exports": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./visual": "./dist/visual.js"
+  },
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
@@ -15,16 +18,21 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc && esbuild src/observer.ts --bundle --platform=browser --format=iife --global-name=AXLoopObserver --outfile=dist/observer.js",
+    "build": "tsc && esbuild src/observer.ts --bundle --platform=browser --format=iife --global-name=AXLoopObserver --outfile=dist/observer.js && esbuild src/stream.ts --bundle --minify --platform=browser --format=iife --global-name=AXLoopStream --outfile=dist/stream.js",
     "test": "npm run build && node --test test/*.test.mjs",
     "demo": "npm run build && node examples/demo.mjs",
     "bench": "bash benchmarks/bench.sh",
     "prepare": "npm run build",
     "bench:setup": "bash benchmarks/setup.sh",
-    "bench:micro": "npm run build && node test/bench.mjs"
+    "bench:micro": "npm run build && node test/bench.mjs",
+    "demo:visual": "npm run build && node examples/visual.mjs"
   },
   "devDependencies": {
+    "@rrweb/record": "^2.4.0",
+    "@rrweb/replay": "^2.4.0",
+    "@rrweb/types": "^2.4.0",
     "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
     "dom-accessibility-api": "^0.7.1",
     "esbuild": "^0.28.2",
     "playwright": "^1.66.0",
@@ -32,5 +40,8 @@
   },
   "peerDependencies": {
     "playwright": ">=1.56.0 <2"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
   }
 }

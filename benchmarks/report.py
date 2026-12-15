@@ -5,17 +5,21 @@ from pathlib import Path
 from statistics import mean, median
 
 MODES = ("axloop", "screenshot")
+VISUAL = ("replay", "crop", "screenshot")
 
 
 def load(folder):
     config = json.loads((folder / "protocol.json").read_text())
-    rows = {mode: [] for mode in MODES}
+    modes = tuple(config.get("modes", MODES))
+    if modes not in (MODES, VISUAL):
+        raise ValueError("Unexpected comparison modes")
+    rows = {mode: [] for mode in modes}
     seen = set()
     for i, task, seed, limit in config["manifest"]:
         if i in seen:
             raise ValueError(f"Duplicate manifest index {i}")
         seen.add(i)
-        for mode in MODES:
+        for mode in modes:
             path = folder / f"{i:04}-{mode}.json"
             if not path.exists():
                 raise ValueError(f"Incomplete run. Missing {path.name}")
@@ -26,8 +30,7 @@ def load(folder):
                     or r["status"] not in ("stop", "terminal", "limit")):
                 raise ValueError(f"Invalid grade or step count in {path}")
             rows[mode].append(r)
-        a, b = [rows[m][-1] for m in MODES]
-        if a["goal"] != b["goal"] or a["browser"] != b["browser"]:
+        if len({(rows[m][-1]["goal"], rows[m][-1]["browser"]) for m in modes}) != 1:
             raise ValueError(f"Unmatched goal or browser at {i}")
     models = {s["model"] for group in rows.values() for r in group for s in r["steps"]}
     if len(models) != 1 or len({r["browser"] for group in rows.values() for r in group}) != 1:
@@ -38,8 +41,8 @@ def load(folder):
 def report(folder):
     config, rows, model = load(folder)
     pairs = list(zip(*rows.values()))
-    common = [i for i, (a, b) in enumerate(pairs) if a["success"] and b["success"]]
-    print(f"## {config['suite']} · {len(pairs)} paired episodes\n")
+    common = [i for i, group in enumerate(pairs) if all(r["success"] for r in group)]
+    print(f"## {config['suite']} · {len(pairs)} matched episodes\n")
     print(f"{model}, {config['effort']} effort · Chromium {pairs[0][0]['browser']} · "
           f"{config['platform']} · BrowserGym {config['browsergym']}\n")
     print("| Interface | Solved | Calls | Mean seconds (all) | Median seconds (shared wins) | Token USD | USD per success |")
@@ -54,14 +57,29 @@ def report(folder):
         per = f"{total/solved:.5f}" if total is not None and solved else "—"
         print(f"| {mode} | {solved}/{len(group)} | {len(steps)} | {mean(r['seconds'] for r in group):.2f}"
               f" | {shared} | {usd} | {per} |")
-    print(f"\nShared wins cover {len(common)} pairs. Cost includes failed attempts.\n")
-    print("| Task | Seed | AXLoop | Screenshot |")
-    print("|---|---:|---|---|")
-    for a, b in pairs:
+    print(f"\nShared wins cover {len(common)} episodes. Cost includes completed failures.\n")
+    if tuple(rows) == VISUAL:
+        print("| Mode | Full frames | Patches | Unchanged | New PNG bytes | Total input tokens |")
+        print("|---|---:|---:|---:|---:|---:|")
+        for mode, group in rows.items():
+            steps = [s for r in group for s in r["steps"]]
+            counts = [sum(s["kind"] == k for s in steps) for k in ("full", "patch", "unchanged")]
+            size = sum(s["png_bytes"] for s in steps)
+            tokens = sum(s["usage"]["input_tokens"] for s in steps) if all(s["usage"] for s in steps) else "—"
+            print(f"| {mode} | {counts[0]} | {counts[1]} | {counts[2]} | {size:,} | {tokens} |")
+        replay = [s for r in rows['replay'] for s in r['steps']]
+        scores = [s["equal_pixels"] for s in replay]
+        same = sum(v == 1 for v in scores)
+        print(f"\nExact frames {same}/{len(scores)}. Mean pixel agreement {mean(scores):.2%}. "
+              f"Lowest frame agreement {min(scores):.2%}. "
+              f"Recorder event data {sum(s['event_bytes'] for s in replay):,} bytes before compression.\n")
+    print("| Task | Seed | " + " | ".join(rows) + " |")
+    print("|---|---:|" + "---|" * len(rows))
+    for group in pairs:
         def outcome(row):
             label = 'pass' if row['success'] else row['status']
-            return f"{label} · {len(row['steps'])} calls · {row['seconds']:.2f}s"
-        print(f"| {a['task']} | {a['seed']} | {outcome(a)} | {outcome(b)} |")
+            return f"{label} · {len(row['steps'])} {'call' if len(row['steps']) == 1 else 'calls'} · {row['seconds']:.2f}s"
+        print(f"| {group[0]['task']} | {group[0]['seed']} | " + " | ".join(map(outcome, group)) + " |")
 
 
 if __name__ == "__main__":

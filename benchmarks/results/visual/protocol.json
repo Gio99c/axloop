@@ -1,0 +1,76 @@
+{
+  "suite": "pilot",
+  "model": "gpt-6.2-astra",
+  "effort": "low",
+  "browsergym": "0.14.3",
+  "platform": "Linux",
+  "html": "e61ab35f98e52eea8ea800f515a793a30e60ac87038ee74eb6a4c204c7b33f0c",
+  "code": "82db49d0ba6bd8dda952fd5d769755ed8f7844d43c8fd1978a57b4b0609803c7",
+  "manifest": [
+    [
+      55,
+      "miniwob.click-button",
+      13,
+      10
+    ],
+    [
+      120,
+      "miniwob.click-link",
+      10,
+      10
+    ],
+    [
+      65,
+      "miniwob.click-checkboxes",
+      0,
+      10
+    ],
+    [
+      165,
+      "miniwob.click-tab",
+      32,
+      10
+    ],
+    [
+      350,
+      "miniwob.enter-text",
+      0,
+      10
+    ],
+    [
+      445,
+      "miniwob.login-user",
+      0,
+      10
+    ],
+    [
+      25,
+      "miniwob.choose-date",
+      2,
+      10
+    ],
+    [
+      105,
+      "miniwob.click-color",
+      29,
+      10
+    ],
+    [
+      235,
+      "miniwob.drag-box",
+      32,
+      10
+    ],
+    [
+      330,
+      "miniwob.email-inbox-reply",
+      13,
+      10
+    ]
+  ],
+  "modes": [
+    "replay",
+    "crop",
+    "screenshot"
+  ]
+}

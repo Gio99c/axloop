@@ -1,0 +1,49 @@
+{
+  "index": 120,
+  "task": "miniwob.click-link",
+  "seed": 10,
+  "mode": "screenshot",
+  "browser": "125.0.6422.26",
+  "status": "terminal",
+  "success": true,
+  "reward": 1.0,
+  "seconds": 3.2467722370056435,
+  "reset_s": 0.5815508770174347,
+  "goal": "ab52279ba155bfa00d1dde12991391bc4dacea01bf40c2bad3212182ae7799e8",
+  "steps": [
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 362,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 373
+      },
+      "cost": 0.003336,
+      "observe_s": 0.006384289008565247,
+      "env_s": 0.7593735409900546,
+      "model_s": 1.8994308009860106,
+      "reward": 1.0,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        498,
+        321
+      ],
+      "pixels": 159858,
+      "png_bytes": 8207,
+      "visited": null
+    }
+  ]
+}
