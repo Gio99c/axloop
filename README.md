@@ -5,6 +5,20 @@
 
 A live, queryable graph of a web page for browser agents. Write a program that watches the page, picks a target, and acts. The program can keep intermediate observations out of the model's context.
 
+## Browser-agent benchmark
+
+[**MiniWoB++ results**](benchmarks/results/README.md) · [Run the comparison](benchmarks/README.md)
+
+On a local 10-task BrowserGym pilot, AXLoop solved **4/10** and the same model with screenshots solved **9/10**. AXLoop cost less per success. It missed interactive controls and was slightly slower on the four tasks both agents solved. These are exploratory results.
+
+```sh
+npm run bench
+```
+
+This prints the checked-in pilot results offline. A new paired run requires an explicit suite and an API key.
+
+## Example
+
 Imagine a store with 300 products. Every row has the same **Choose** button. You want the first product you observe under €50. A script can wait for the price change and select the button belonging to that row.
 
 ```js
@@ -73,11 +87,11 @@ Filters support role, exact name or regular expression, a parent node via `withi
 - Run trusted scripts in your own process. AXLoop is a library, with no hosted code runner or sandbox. Treat page content as untrusted. Filter sensitive text and form data before sending observations to a model. Keep approval for consequential actions in your agent.
 - This is a prototype. The observer runs in the page context and sites can interfere with it. An action can race a redraw. Check the resulting state before deciding whether to retry.
 
-## Verify the tradeoff
+## Browser-only microbenchmark
 
 ```sh
 npm test
-npm run bench
+npm run bench:micro
 ```
 
 The [benchmark](test/bench.mjs) changes the selection among 300 plain buttons. Every method must find the same selected label. Each runs a warm-up and two 40-edit passes in opposite order. The pass total includes setup, page edits and reads. The read timer excludes the edit. The Playwright baselines solve the narrower text lookup without computing accessible names or preserving a graph.
@@ -91,7 +105,7 @@ One local run on Chrome 158, in milliseconds. Use these as an example, not a per
 | AXLoop, incremental | 8.29 | 0.33 | 35.88 |
 | AXLoop, full rescan | 8.55 | 1.03 | 67.45 |
 
-For a known selector with a simple predicate, direct in-page Playwright was fastest. The incremental approach visited a median of 4 elements per edit versus 303 for a full rescan. This measures a local browser operation. Agent task success, model latency and inference cost remain unmeasured.
+For a known selector with a simple predicate, direct in-page Playwright was fastest. The incremental approach visited a median of 4 elements per edit versus 303 for a full rescan. This measures a local browser operation. For end-to-end agent behavior, see the [separate paired runs](benchmarks/results/README.md).
 
 ## Maintenance
 

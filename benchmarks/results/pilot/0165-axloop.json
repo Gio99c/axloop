@@ -1,0 +1,40 @@
+{
+  "goal": "da450dbc8415768531517f7b641d6bcec1887c80d62a6ecce5fb5aed9cbe8259",
+  "browser": "125.0.6422.26",
+  "reward": 1.0,
+  "success": true,
+  "status": "terminal",
+  "seconds": 4.50017467001453,
+  "reset_s": 0.6523348930059001,
+  "steps": [
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 322,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 9,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 331
+      },
+      "cost": 0.002936,
+      "model_s": 3.054482126957737,
+      "observe_s": 0.007380645023658872,
+      "visited": 30,
+      "reward": 1.0,
+      "env_s": 0.7798614340135828
+    }
+  ],
+  "index": 165,
+  "task": "miniwob.click-tab",
+  "seed": 32,
+  "mode": "axloop"
+}

@@ -1,0 +1,35 @@
+{
+  "suite": "tiny",
+  "model": "gpt-6.2-astra",
+  "effort": "low",
+  "browsergym": "0.14.3",
+  "platform": "Darwin",
+  "html": "e61ab35f98e52eea8ea800f515a793a30e60ac87038ee74eb6a4c204c7b33f0c",
+  "code": "7d8c89cf1377bb293ccbebeb69de87fc8eb74ad07d47f32ae2ef310d09d292e2",
+  "manifest": [
+    [
+      0,
+      "miniwob.click-dialog",
+      28,
+      5
+    ],
+    [
+      1,
+      "miniwob.click-dialog",
+      14,
+      5
+    ],
+    [
+      2,
+      "miniwob.click-checkboxes",
+      7,
+      5
+    ],
+    [
+      3,
+      "miniwob.click-checkboxes",
+      20,
+      5
+    ]
+  ]
+}

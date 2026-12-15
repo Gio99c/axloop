@@ -1,0 +1,90 @@
+{
+  "goal": "fa6466b5218fa94dd8a32f8a6845be79e4603c82cb9ffdbf779e112b188fd67b",
+  "browser": "125.0.6422.26",
+  "reward": 1.0,
+  "success": true,
+  "status": "terminal",
+  "seconds": 7.130078354966827,
+  "reset_s": 0.576854920014739,
+  "steps": [
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 366,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 377
+      },
+      "cost": 0.003368,
+      "model_s": 1.2175089389784262,
+      "observe_s": 0.004682436003349721,
+      "visited": null,
+      "reward": 0.0,
+      "env_s": 0.7619393560453318
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 606,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 10,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 616
+      },
+      "cost": 0.005248,
+      "model_s": 1.5758079829975031,
+      "observe_s": 0.003982469032052904,
+      "visited": null,
+      "reward": 0.0,
+      "env_s": 0.7369999989750795
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 845,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 856
+      },
+      "cost": 0.0072,
+      "model_s": 1.5011169890058227,
+      "observe_s": 0.0024645610246807337,
+      "visited": null,
+      "reward": 1.0,
+      "env_s": 0.7486705769551918
+    }
+  ],
+  "index": 350,
+  "task": "miniwob.enter-text",
+  "seed": 0,
+  "mode": "screenshot"
+}

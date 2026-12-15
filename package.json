@@ -18,8 +18,10 @@
     "build": "tsc && esbuild src/observer.ts --bundle --platform=browser --format=iife --global-name=AXLoopObserver --outfile=dist/observer.js",
     "test": "npm run build && node --test test/*.test.mjs",
     "demo": "npm run build && node examples/demo.mjs",
-    "bench": "npm run build && node test/bench.mjs",
-    "prepare": "npm run build"
+    "bench": "bash benchmarks/bench.sh",
+    "prepare": "npm run build",
+    "bench:setup": "bash benchmarks/setup.sh",
+    "bench:micro": "npm run build && node test/bench.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

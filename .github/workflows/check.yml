@@ -34,6 +34,9 @@ jobs:
       - run: npm test
       - run: node examples/demo.mjs
       - run: node test/bench.mjs
+      - run: python3 -m unittest discover -s benchmarks
+      - run: npm run bench
+      - run: python3 benchmarks/report.py benchmarks/results/tiny
       - run: npm pack --dry-run
 
   release:

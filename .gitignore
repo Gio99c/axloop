@@ -4,3 +4,6 @@ dist/
 .env*
 .DS_Store
 *.tgz
+
+__pycache__/
+.benchmarks/

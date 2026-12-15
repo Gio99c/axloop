@@ -1,0 +1,65 @@
+{
+  "goal": "70da6179880a3a4ff10e1953776c97283ffacb38dac690f005f35c6e476cff1f",
+  "browser": "125.0.6422.26",
+  "reward": 1.0,
+  "success": true,
+  "status": "terminal",
+  "seconds": 4.924159164016601,
+  "reset_s": 0.5572997630224563,
+  "steps": [
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 218,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 9,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 227
+      },
+      "cost": 0.002104,
+      "model_s": 1.4560481819789857,
+      "observe_s": 0.004928741022013128,
+      "visited": 28,
+      "reward": 0.0,
+      "env_s": 0.8336416209931485
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 267,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 9,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 276
+      },
+      "cost": 0.002496,
+      "model_s": 1.2602669760235585,
+      "observe_s": 0.004245762014761567,
+      "visited": 28,
+      "reward": 1.0,
+      "env_s": 0.8023925929446705
+    }
+  ],
+  "index": 65,
+  "task": "miniwob.click-checkboxes",
+  "seed": 0,
+  "mode": "axloop"
+}
