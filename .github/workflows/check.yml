@@ -37,6 +37,7 @@ jobs:
       - run: node test/bench.mjs
       - run: python3 -m unittest discover -s benchmarks
       - run: npm run bench
+      - run: python3 benchmarks/report.py benchmarks/results/arena
       - run: python3 benchmarks/report.py benchmarks/results/tiny
       - run: python3 benchmarks/report.py benchmarks/results/pilot
       - run: npm pack --dry-run

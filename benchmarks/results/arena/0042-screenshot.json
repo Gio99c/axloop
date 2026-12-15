@@ -1,0 +1,82 @@
+{
+  "index": 42,
+  "task": "shopping_admin.42",
+  "seed": 2,
+  "mode": "screenshot",
+  "browser": "125.0.6422.26",
+  "status": "terminal",
+  "success": true,
+  "reward": 1.0,
+  "seconds": 6.739210729952902,
+  "reset_s": 2.233445933961775,
+  "grade": "success",
+  "goal": "c424fb79dfe1adea46142f038edeb88605828b129831702a2988bd6ee07eb0b9",
+  "steps": [
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 1357,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 1159,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1368
+      },
+      "cost": 0.0024876,
+      "observe_s": 0.12195877701742575,
+      "env_s": 0.3564306190237403,
+      "model_s": 2.1483561429777183,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 73657,
+      "document_reset": true
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 2520,
+        "input_tokens_details": {
+          "cache_write_tokens": 1163,
+          "cached_tokens": 1159,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1163
+          }
+        },
+        "output_tokens": 16,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2536
+      },
+      "cost": 0.0143176,
+      "observe_s": 0.0829022039542906,
+      "env_s": 3.464095061644912e-05,
+      "model_s": 1.7616642720531672,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 59120,
+      "document_reset": false
+    }
+  ]
+}

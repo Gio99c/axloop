@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
-import type { Page, JSHandle } from 'playwright'
+import type { Frame, Page, JSHandle } from 'playwright'
 import type { CapturePlan, Clip } from './regions.js'
 import type { capture } from './stream.js'
 
@@ -52,14 +52,70 @@ function patch(previous: Bitmap, image: Bitmap, clip: Clip): ImageUpdate {
 }
 
 export interface VisualSession {
-  observe(options?: { full?: boolean }): Promise<VisualUpdate>
+  /** Pass a page to switch tabs within this session's original browser context. */
+  observe(options?: { full?: boolean, page?: Page }): Promise<VisualUpdate>
   close(): Promise<void>
 }
 
-/** Attach to one loaded document. Send actions to the original Playwright page.
- * The mirror is offline and scripts inside the recorded page cannot run there.
- */
+/** Only the active document has a recorder. A navigation or tab switch resets
+ * the image base, so pixels from different documents are never composited. */
 export async function attachVisual(source: Page): Promise<VisualSession> {
+  const context = source.context()
+  let sequence = 0
+  let closed = false
+  let stale = false
+  let pending: Promise<unknown> = Promise.resolve()
+  let active = source
+  let view = await attachDocument(active)
+  const navigated = (frame: Frame) => {
+    if (frame === active.mainFrame()) stale = true
+  }
+  active.on('framenavigated', navigated)
+
+  async function observe(page: Page, full: boolean) {
+    if (page.context() !== context || page.isClosed()) throw new Error('Expected an open tab in the original context')
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (page !== active || stale) {
+        active.off('framenavigated', navigated)
+        await view.close()
+        active = page
+        active.on('framenavigated', navigated)
+        stale = false
+        try {
+          view = await attachDocument(active)
+        } catch (error) {
+          stale = true
+          throw error
+        }
+      }
+      try {
+        const update = await view.observe({ full })
+        if (!stale) return { ...update, sequence: ++sequence }
+      } catch (error) {
+        if (!stale) throw error
+      }
+    }
+    throw new Error('Page kept navigating during observation')
+  }
+
+  return {
+    observe(options = {}) {
+      if (closed) return Promise.reject(new Error('Visual session closed'))
+      const read = pending.then(() => observe(options.page ?? active, options.full ?? false))
+      pending = read.catch(() => {})
+      return read
+    },
+    async close() {
+      if (closed) return
+      closed = true
+      await pending
+      active.off('framenavigated', navigated)
+      await view.close()
+    },
+  }
+}
+
+async function attachDocument(source: Page): Promise<VisualSession> {
   const viewport = source.viewportSize()
   const browser = source.context().browser()
   if (!browser || !viewport) throw new Error('Expected a browser with a fixed viewport')
@@ -78,11 +134,10 @@ export async function attachVisual(source: Page): Promise<VisualSession> {
     let previous: Bitmap | undefined
     let sequence = 0
     let closed = false
-    let pending: Promise<unknown> = Promise.resolve()
 
     return {
-      observe({ full = false } = {}) {
-        const read = pending.then(async () => {
+      async observe({ full = false } = {}) {
+        try {
           if (closed) throw new Error('Visual session closed')
           const size = source.viewportSize()
           if (size?.width !== viewport.width || size.height !== viewport.height) {
@@ -109,15 +164,15 @@ export async function attachVisual(source: Page): Promise<VisualSession> {
           }
           return { ...update, captured, sequence: ++sequence, viewport: { ...viewport },
             events: batch.events.length, snapshots: batch.snapshots }
-        })
-        // A failed screenshot may have consumed the batch. Refresh on recovery.
-        pending = read.catch(() => { previous = undefined })
-        return read
+        } catch (error) {
+          // A failed screenshot may have consumed the batch. Refresh on recovery.
+          previous = undefined
+          throw error
+        }
       },
       async close() {
         if (closed) return
         closed = true
-        await pending
         try {
           if (!source.isClosed()) await recorder.evaluate(o => o.stop())
         } catch (error) {

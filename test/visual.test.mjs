@@ -9,10 +9,11 @@ before(async () => { browser = await chromium.launch({ channel: process.env.AXLO
 after(async () => { await browser?.close() })
 
 async function fixture(t, html) {
-  const page = await browser.newPage({ viewport: { width: 480, height: 300 } })
+  const context = await browser.newContext({ viewport: { width: 480, height: 300 } })
+  const page = await context.newPage()
   await page.setContent(html)
   const session = await attachVisual(page)
-  t.after(async () => { await session.close(); await page.close() })
+  t.after(async () => { await session.close(); await context.close() })
   return { page, session }
 }
 
@@ -155,4 +156,28 @@ test('temporary document annotations do not invalidate the entire viewport', asy
   const next = await session.observe()
   assert.equal(next.kind, 'patch')
   assert.ok(next.captured.width < 160)
+})
+
+test('navigation and tab changes start new images and release old mirrors', async t => {
+  const { page, session } = await fixture(t, '<b>First</b>')
+  await session.observe()
+  await page.goto('data:text/html,<p>Second</p>')
+  const second = await session.observe()
+  assert.equal(second.kind, 'full')
+  assert.equal(second.snapshots, 1)
+  assert.ok(PNG.sync.read(second.png).data.equals(PNG.sync.read(await page.screenshot()).data))
+  const tab = await page.context().newPage()
+  await tab.setContent('<p>Separate tab</p>')
+  const [third, idle] = await Promise.all([session.observe({ page: tab }), session.observe()])
+  assert.equal(third.sequence, 3)
+  assert.equal(third.kind, 'full')
+  assert.equal(idle.kind, 'unchanged')
+  assert.ok(PNG.sync.read(third.png).data.equals(PNG.sync.read(await tab.screenshot()).data))
+  await tab.close()
+  const back = await session.observe({ page })
+  assert.equal(back.sequence, 5)
+  assert.equal(back.kind, 'full')
+  assert.equal(browser.contexts().length, 2)
+  await session.close()
+  assert.equal(browser.contexts().length, 1)
 })

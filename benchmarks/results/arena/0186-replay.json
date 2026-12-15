@@ -1,0 +1,349 @@
+{
+  "index": 186,
+  "task": "shopping_admin.186",
+  "seed": 2,
+  "mode": "replay",
+  "browser": "125.0.6422.26",
+  "status": "terminal",
+  "success": false,
+  "reward": 0.0,
+  "seconds": 26.297069682972506,
+  "reset_s": 2.2031138589954935,
+  "grade": "failure",
+  "goal": "4b35a1937e4c261f17e4be5d8f97d3b8a812212215c394225440f0def24225e8",
+  "steps": [
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 1427,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 1180,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1438
+      },
+      "cost": 0.002888,
+      "observe_s": 1.4261953959940001,
+      "env_s": 0.3781455890275538,
+      "model_s": 1.9248960129916668,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 73657,
+      "snapshots": 1,
+      "events": 2,
+      "event_bytes": 1025503,
+      "capture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "viewport_pixels": 921600,
+      "document_reset": true
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 2590,
+        "input_tokens_details": {
+          "cache_write_tokens": 1163,
+          "cached_tokens": 1180,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1163
+          }
+        },
+        "output_tokens": 7,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2597
+      },
+      "cost": 0.014358,
+      "observe_s": 0.147691304970067,
+      "env_s": 1.1616242760210298,
+      "model_s": 1.587160811002832,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 74121,
+      "snapshots": 0,
+      "events": 7,
+      "event_bytes": 1569,
+      "capture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "viewport_pixels": 921600,
+      "document_reset": false
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 2639,
+        "input_tokens_details": {
+          "cache_write_tokens": 49,
+          "cached_tokens": 2343,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 49
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 2650
+      },
+      "cost": 0.0038431999999999997,
+      "observe_s": 0.006126580003183335,
+      "env_s": 0.3663407650310546,
+      "model_s": 1.196018485003151,
+      "kind": "unchanged",
+      "pixels": 0,
+      "png_bytes": 0,
+      "snapshots": 0,
+      "events": 0,
+      "event_bytes": 2,
+      "capture": null,
+      "viewport_pixels": 921600,
+      "document_reset": false
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 3802,
+        "input_tokens_details": {
+          "cache_write_tokens": 1163,
+          "cached_tokens": 2392,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1163
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3813
+      },
+      "cost": 0.015002799999999998,
+      "observe_s": 0.18633562099421397,
+      "env_s": 0.3712379000498913,
+      "model_s": 1.511206991970539,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 58468,
+      "snapshots": 0,
+      "events": 4,
+      "event_bytes": 635,
+      "capture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "viewport_pixels": 921600,
+      "document_reset": false
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 4965,
+        "input_tokens_details": {
+          "cache_write_tokens": 1163,
+          "cached_tokens": 3555,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1163
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4976
+      },
+      "cost": 0.015468,
+      "observe_s": 0.12750554003287107,
+      "env_s": 0.37537460803287104,
+      "model_s": 2.272611385968048,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 73657,
+      "snapshots": 0,
+      "events": 4,
+      "event_bytes": 383,
+      "capture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "viewport_pixels": 921600,
+      "document_reset": false
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 6128,
+        "input_tokens_details": {
+          "cache_write_tokens": 1163,
+          "cached_tokens": 4718,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1163
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 6139
+      },
+      "cost": 0.0159332,
+      "observe_s": 0.1681215160060674,
+      "env_s": 0.6399229849921539,
+      "model_s": 1.8644379279576242,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 74222,
+      "snapshots": 0,
+      "events": 6,
+      "event_bytes": 897,
+      "capture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "viewport_pixels": 921600,
+      "document_reset": false
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 7295,
+        "input_tokens_details": {
+          "cache_write_tokens": 1167,
+          "cached_tokens": 5881,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1167
+          }
+        },
+        "output_tokens": 7,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 7302
+      },
+      "cost": 0.0162784,
+      "observe_s": 1.2752612410113215,
+      "env_s": 1.1561227229540236,
+      "model_s": 1.5340636660112068,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 35196,
+      "snapshots": 1,
+      "events": 30,
+      "event_bytes": 956299,
+      "capture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "viewport_pixels": 921600,
+      "document_reset": true
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 8458,
+        "input_tokens_details": {
+          "cache_write_tokens": 1163,
+          "cached_tokens": 7048,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1163
+          }
+        },
+        "output_tokens": 38,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 8496
+      },
+      "cost": 0.0179452,
+      "observe_s": 1.7922944349702448,
+      "env_s": 3.6416982766240835e-05,
+      "model_s": 2.502664019004442,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 86438,
+      "snapshots": 0,
+      "events": 165,
+      "event_bytes": 643843,
+      "capture": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "viewport_pixels": 921600,
+      "document_reset": false
+    }
+  ]
+}

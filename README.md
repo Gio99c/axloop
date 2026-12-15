@@ -5,7 +5,7 @@
 
 AXLoop lets a vision agent work against a reconstructed browser viewport. The agent sees pixels and acts at coordinates on the original Playwright page. [rrweb](https://rrweb.com/docs/recipes/live-mode) captures an initial document and streams mutations, form and scroll events to an offline replay context. AXLoop renders that context and sends a positioned PNG when the view changes.
 
-[**See the visual benchmark**](benchmarks/results/visual/README.md) · [Run the comparison](benchmarks/README.md) · [Earlier graph-only pilot](benchmarks/results/README.md)
+[**WebArena-Verified Hard pilot**](benchmarks/results/arena/README.md) · [MiniWoB++ visual pilot](benchmarks/results/visual/README.md) · [Run the comparison](benchmarks/README.md) · [Earlier graph-only pilot](benchmarks/results/README.md)
 
 ## See what the agent gets
 
@@ -50,7 +50,7 @@ try {
 - **Patch.** Replace the region at `rect.x, rect.y` in the previous image. A 16-pixel margin gives the model local context. Apply updates in sequence. For a point relative to the patch, add the offsets once before acting.
 - **Unchanged.** Both `rect` and `png` are null. No image needs to be sent.
 
-The session mirrors one document with a fixed viewport. Close and reattach after navigation or resize. Use a single recorder per page. Interact with the source through Playwright, including keyboard, mouse and drag operations. The model or its host must keep visual history to interpret patches.
+The session follows main-frame navigation automatically. To switch to another tab in the same context, call `await view.observe({ page: otherTab })`. The next observation starts with a full image and subsequent reads follow that tab. Close and reattach after resizing the current document. Use a single recorder per page. Interact with the source through Playwright, including keyboard, mouse and drag operations. The model or its host must keep visual history to interpret patches.
 
 ### Event-driven capture
 
@@ -69,6 +69,12 @@ The live source supplies DOM events. The mirror runs in a separate offline conte
 Use short sessions on trusted, non-sensitive pages. Recorded events can contain private text and form contents. The replayer retains history until closed. Stylesheets need to be readable by the recorder. Missing assets, cross-origin frames, canvas, video, hover, focus and animations can change what the agent sees. The replay does not execute the application's scripts. It cannot infer missing pixels from the live screenshot. A full refresh shows the current mirror and cannot repair missing source events.
 
 ## Browser-agent benchmark
+
+In the [20-task WebArena-Verified Hard retrieval pilot](benchmarks/results/arena/README.md), full screenshots solved 17 tasks, live crops solved 16 and replay solved 16. Replay sent zero patches across 211 observations and had the highest average task time and cost per success. The comparison uses the official grader on a selected subset.
+
+```sh
+python3 benchmarks/report.py benchmarks/results/arena
+```
 
 Before event-driven capture, all three interfaces solved **10/10** tasks in a [matched MiniWoB++ pilot](benchmarks/results/visual/README.md). Replay used 31% fewer input tokens and cost 14% less in estimated model fees than full screenshots. Mean task time was 9.30 s with replay, 9.01 s with live crops and 9.19 s with full screenshots. Ten tasks with one seed each cannot establish a speed advantage or a leaderboard score.
 

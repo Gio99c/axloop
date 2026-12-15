@@ -1,0 +1,181 @@
+{
+  "index": 788,
+  "task": "gitlab.788",
+  "seed": 4,
+  "mode": "crop",
+  "browser": "125.0.6422.26",
+  "status": "terminal",
+  "success": true,
+  "reward": 1.0,
+  "seconds": 16.60838185902685,
+  "reset_s": 3.6262410320341587,
+  "grade": "success",
+  "goal": "5a4af3ee2765196238a152bce850b6162405f6f9b04e32995d3eac5a27f00909",
+  "steps": [
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 1483,
+        "input_tokens_details": {
+          "cache_write_tokens": 1236,
+          "cached_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1236
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1494
+      },
+      "cost": 0.014776,
+      "observe_s": 0.13367885601473972,
+      "env_s": 0.3604490599827841,
+      "model_s": 2.5347848670207895,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 102927,
+      "document_reset": true
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 1828,
+        "input_tokens_details": {
+          "cache_write_tokens": 345,
+          "cached_tokens": 1236,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 345
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1839
+      },
+      "cost": 0.0063603999999999996,
+      "observe_s": 0.10463241999968886,
+      "env_s": 0.5885665619862266,
+      "model_s": 1.666755940997973,
+      "kind": "patch",
+      "box": [
+        214,
+        0,
+        629,
+        475
+      ],
+      "pixels": 197125,
+      "png_bytes": 30354,
+      "document_reset": false
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 3014,
+        "input_tokens_details": {
+          "cache_write_tokens": 1186,
+          "cached_tokens": 1581,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1186
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3025
+      },
+      "cost": 0.0149084,
+      "observe_s": 0.17557384999236092,
+      "env_s": 0.41648669401183724,
+      "model_s": 1.8860635409946553,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 67378,
+      "document_reset": true
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 4198,
+        "input_tokens_details": {
+          "cache_write_tokens": 1184,
+          "cached_tokens": 2767,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1184
+          }
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4209
+      },
+      "cost": 0.0153628,
+      "observe_s": 0.5304576769703999,
+      "env_s": 0.38189551199320704,
+      "model_s": 1.8323635199922137,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 78648,
+      "document_reset": true
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 5365,
+        "input_tokens_details": {
+          "cache_write_tokens": 1167,
+          "cached_tokens": 3951,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1167
+          }
+        },
+        "output_tokens": 39,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 5404
+      },
+      "cost": 0.0167864,
+      "observe_s": 0.1682446519844234,
+      "env_s": 3.679801011458039e-05,
+      "model_s": 2.147506579000037,
+      "kind": "full",
+      "box": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "pixels": 921600,
+      "png_bytes": 50098,
+      "document_reset": true
+    }
+  ]
+}

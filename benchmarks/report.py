@@ -14,6 +14,9 @@ def load(folder):
     if modes not in (MODES, VISUAL):
         raise ValueError("Unexpected comparison modes")
     rows = {mode: [] for mode in modes}
+    arena = "webarena_verified" in config
+    if arena and (modes != VISUAL or len(config["manifest"]) != 20):
+        raise ValueError("Expected the complete 20-task Arena pilot")
     seen = set()
     for i, task, seed, limit in config["manifest"]:
         if i in seen:
@@ -29,6 +32,14 @@ def load(folder):
             if (not 0 < len(r["steps"]) <= limit or r["success"] != (r["reward"] > 0)
                     or r["status"] not in ("stop", "terminal", "limit")):
                 raise ValueError(f"Invalid grade or step count in {path}")
+            if arena:
+                if (r.get("grade") not in {"success", "failure", "limit", "partial_match", "error"}
+                        or (r["grade"] == "success") != r["success"]
+                        or (r["status"] == "limit") != (r["grade"] == "limit")
+                        or (r["status"] == "limit" and len(r["steps"]) != limit)):
+                    raise ValueError(f"Inconsistent WebArena grade in {path}")
+                if any(step["document_reset"] and step["kind"] != "full" for step in r["steps"]):
+                    raise ValueError(f"Stale image base in {path}")
             rows[mode].append(r)
         if len({(rows[m][-1]["goal"], rows[m][-1]["browser"]) for m in modes}) != 1:
             raise ValueError(f"Unmatched goal or browser at {i}")
@@ -43,8 +54,11 @@ def report(folder):
     pairs = list(zip(*rows.values()))
     common = [i for i, group in enumerate(pairs) if all(r["success"] for r in group)]
     print(f"## {config['suite']} · {len(pairs)} matched episodes\n")
+    arena = "webarena_verified" in config
+    grader = (f"WebArena-Verified {config['webarena_verified']}" if arena
+              else f"BrowserGym {config['browsergym']}")
     print(f"{model}, {config['effort']} effort · Chromium {pairs[0][0]['browser']} · "
-          f"{config['platform']} · BrowserGym {config['browsergym']}\n")
+          f"{config['platform']} · {grader}\n")
     print("| Interface | Solved | Calls | Mean seconds (all) | Median seconds (shared wins) | Token USD | USD per success |")
     print("|---|---:|---:|---:|---:|---:|---:|")
     for mode, group in rows.items():
@@ -81,11 +95,24 @@ def report(folder):
             print(f"\nExact frames {same}/{len(scores)}. Mean pixel agreement {mean(scores):.2%}. "
                   f"Lowest frame agreement {min(scores):.2%}. ", end="")
         print(f"Recorder event data {sum(s['event_bytes'] for s in replay):,} bytes before compression.\n")
-    print("| Task | Seed | " + " | ".join(rows) + " |")
+    if arena:
+        print("| Mode | Initial views and resets | Mean observation ms | Total model s | Total browser + grading s | Grade errors |")
+        print("|---|---:|---:|---:|---:|---:|")
+        for mode, group in rows.items():
+            steps = [s for r in group for s in r["steps"]]
+            resets = sum(s["document_reset"] for s in steps)
+            observation = mean(s["observe_s"] for s in steps)
+            model_time = sum(s["model_s"] for s in steps)
+            other = sum(r["seconds"] for r in group) - model_time
+            errors = sum(r["grade"] == "error" for r in group)
+            print(f"| {mode} | {resets} | {observation*1000:.1f} | {model_time:.2f} | {other:.2f} | {errors} |")
+        print()
+    column = "Task revision" if arena else "Seed"
+    print(f"| Task | {column} | " + " | ".join(rows) + " |")
     print("|---|---:|" + "---|" * len(rows))
     for group in pairs:
         def outcome(row):
-            label = 'pass' if row['success'] else row['status']
+            label = 'pass' if row['success'] else row.get('grade', row['status'])
             return f"{label} · {len(row['steps'])} {'call' if len(row['steps']) == 1 else 'calls'} · {row['seconds']:.2f}s"
         print(f"| {group[0]['task']} | {group[0]['seed']} | " + " | ".join(map(outcome, group)) + " |")
 

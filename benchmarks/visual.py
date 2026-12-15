@@ -41,7 +41,7 @@ def serve():
 
 
 class Mirror:
-    def __init__(self, source, bundle, root):
+    def __init__(self, source, bundle, root=None, assets=None):
         self.scale = getattr(source, "_bgym_scale_factor", 1.0)
         self.image = None
         self.context = source.context.browser.new_context(
@@ -52,6 +52,17 @@ class Mirror:
 
         def asset(route):
             url = urlsplit(route.request.url)
+            if root is None:
+                saved = assets.get(route.request.url) if assets is not None else None
+                if saved and url.netloc == origin and route.request.resource_type in ("image", "font", "stylesheet"):
+                    try:
+                        route.fulfill(body=saved.body(), content_type=saved.headers["content-type"],
+                                      headers={"access-control-allow-origin": "*"})
+                        return
+                    except Exception:
+                        pass  # The source document may have already been discarded.
+                route.abort()
+                return
             path = (root / unquote(url.path).lstrip("/")).resolve()
             if (url.netloc == origin and path.is_relative_to(root) and path.is_file()
                     and route.request.resource_type in ("image", "font")):

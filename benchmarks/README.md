@@ -1,6 +1,8 @@
 # Measure the browsing agent
 
-[Visual pilot](results/visual/README.md) · [Earlier text graph experiments](results/README.md)
+[WebArena-Verified Hard pilot](arena.md) · [MiniWoB++ visual pilot](results/visual/README.md) · [Earlier text graph experiments](results/README.md)
+
+## MiniWoB++
 
 The visual protocol compares three ways of showing the same MiniWoB++ tasks to a vision agent. All three send images and use the same coordinate, pointer and keyboard actions. Each episode runs independently on its own live source page.
 
