@@ -28,15 +28,15 @@
     "demo:visual": "npm run build && node examples/visual.mjs"
   },
   "devDependencies": {
-    "@rrweb/record": "^2.4.0",
-    "@rrweb/replay": "^2.4.0",
+    "@rrweb/record": "^2.4.1",
+    "@rrweb/replay": "^2.4.1",
     "@rrweb/types": "^2.4.0",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@types/pngjs": "^6.0.5",
     "dom-accessibility-api": "^0.7.1",
     "esbuild": "^0.28.2",
-    "playwright": "^1.66.0",
-    "typescript": "^7.0.2"
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "playwright": ">=1.56.0 <2"
